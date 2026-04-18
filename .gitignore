@@ -1,0 +1,7 @@
+.venv/
+.venv-1/
+.dist/
+__pycache__/
+*.pyc
+app.out.log
+app.err.log

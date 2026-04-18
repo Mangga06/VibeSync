@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeSync - Music by Mood</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #16213e;
+            --accent: #0f3460;
+            --primary: #533483;
+            --secondary: #e94560;
+            --text: #ffffff;
+            --text-muted: #b0b0b0;
+            --border: #2a2a4e;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            font-weight: 400;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        /* Video Section */
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--border);
+        }
+
+        #videoElement {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .emotion-display {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            right: 1rem;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .emotion-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .emotion-confidence {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(83, 52, 131, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--glass);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-secondary);
+            border-color: var(--primary);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Genre Selection */
+        .genre-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .genre-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .genre-card:hover {
+            background: var(--bg-secondary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .genre-card.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .genre-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .genre-label {
+            font-weight: 500;
+        }
+
+        /* Songs Section */
+        .songs-container {
+            max-height: 500px;
+            overflow-y: auto;
+            margin-top: 1.5rem;
+        }
+
+        .songs-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .songs-container::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        .songs-container::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .song-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .song-card:hover {
+            background: var(--bg-secondary);
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .song-number {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .song-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .song-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .song-artist {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .song-play {
+            width: 40px;
+            height: 40px;
+            background: var(--secondary);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .song-play:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
+        }
+
+        /* Status */
+        .status {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--glass);
+            border-radius: 8px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .main-grid {
+                gap: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-music"></i>
+                </div>
+                <h1>VibeSync</h1>
+            </div>
+            <p class="subtitle">Discover music that matches your mood</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Camera Section -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <h2 class="card-title">Live Detection</h2>
+                </div>
+
+                <div class="video-container">
+                    <div class="video-wrapper">
+                        <video id="videoElement" autoplay playsinline></video>
+                    </div>
+                    <div class="emotion-display">
+                        <div class="emotion-text" id="emotionText">
+                            <i class="fas fa-music"></i> Ready to detect
+                        </div>
+                        <div class="emotion-confidence" id="emotionConfidence"></div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" id="startBtn">
+                        <i class="fas fa-play"></i>
+                        Start Camera
+                    </button>
+                    <button class="btn btn-secondary" id="stopBtn" disabled>
+                        <i class="fas fa-stop"></i>
+                        Stop Camera
+                    </button>
+                    <button class="btn btn-secondary" id="getSongsBtn">
+                        <i class="fas fa-music"></i>
+                        Get Songs
+                    </button>
+                </div>
+
+                <div class="status" id="status">
+                    Click "Start Camera" to begin emotion detection
+                </div>
+            </div>
+
+            <!-- Music Section -->
+            <div class="card" id="musicCard">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-headphones"></i>
+                    </div>
+                    <h2 class="card-title">Your Music</h2>
+                </div>
+
+                <div id="genreSelection">
+                    <p style="text-align: center; margin-bottom: 1rem; color: var(--text-muted);">
+                        Detected mood: <strong id="detectedEmotion" style="color: var(--primary);">Neutral</strong>
+                    </p>
+
+                    <div class="genre-grid">
+                        <div class="genre-card" data-genre="english" onclick="selectGenre('english')">
+                            <div class="genre-icon">🌍</div>
+                            <div class="genre-label">English</div>
+                        </div>
+                        <div class="genre-card" data-genre="bollywood" onclick="selectGenre('bollywood')">
+                            <div class="genre-icon">🎬</div>
+                            <div class="genre-label">Bollywood</div>
+                        </div>
+                        <div class="genre-card" data-genre="hindi" onclick="selectGenre('hindi')">
+                            <div class="genre-icon">🎤</div>
+                            <div class="genre-label">Hindi</div>
+                        </div>
+                        <div class="genre-card" data-genre="punjabi" onclick="selectGenre('punjabi')">
+                            <div class="genre-icon">🪘</div>
+                            <div class="genre-label">Punjabi</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="songsSection" style="display: none;">
+                    <div class="songs-container" id="songsContainer">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <p>Select a genre to load songs...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>Made with <i class="fas fa-heart" style="color: var(--secondary);"></i> for music lovers</p>
+        </footer>
+    </div>
+
+    <script>
+        const video = document.getElementById('videoElement');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const getSongsBtn = document.getElementById('getSongsBtn');
+        const emotionText = document.getElementById('emotionText');
+        const emotionConfidence = document.getElementById('emotionConfidence');
+        const songsContainer = document.getElementById('songsContainer');
+        const status = document.getElementById('status');
+        const genreSelection = document.getElementById('genreSelection');
+        const songsSection = document.getElementById('songsSection');
+
+        let isRunning = false;
+        let currentEmotion = 'neutral';
+        let currentGenre = 'english';
+
+        const emotionIcons = {
+            'happy': '😊',
+            'sad': '😢',
+            'surprise': '😲',
+            'angry': '😠',
+            'neutral': '😐',
+            'upset': '😟'
+        };
+
+        // Start Camera
+        startBtn.addEventListener('click', async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user', width: 640, height: 480 }
+                });
+                video.srcObject = stream;
+                startBtn.innerHTML = '<i class="fas fa-check"></i> Camera Active';
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                status.textContent = 'Detecting emotions...';
+                isRunning = true;
+                detectLoop();
+            } catch (err) {
+                status.textContent = 'Error: ' + err.message;
+            }
+        });
+
+        // Stop Camera
+        stopBtn.addEventListener('click', () => {
+            if (video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+            }
+            video.srcObject = null;
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Start Camera';
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            status.textContent = 'Camera stopped';
+            isRunning = false;
+        });
+
+        // Detection loop
+        async function detectLoop() {
+            if (!isRunning) return;
+
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = video.videoWidth || 640;
+                canvas.height = video.videoHeight || 480;
+                canvas.getContext('2d').drawImage(video, 0, 0);
+
+                const response = await fetch('/detect_emotion', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: canvas.toDataURL('image/jpeg', 0.8) })
+                });
+
+                const data = await response.json();
+
+                if (data.emotion) {
+                    currentEmotion = data.emotion;
+                    const conf = (data.confidence * 100).toFixed(1);
+                    emotionText.innerHTML = `${emotionIcons[data.emotion] || '🎭'} ${data.emotion.charAt(0).toUpperCase() + data.emotion.slice(1)}`;
+                    emotionConfidence.textContent = `${conf}% confidence`;
+                    status.textContent = `Detected: ${data.emotion}`;
+                }
+            } catch (err) {
+                console.error('Detection error:', err);
+            }
+
+            setTimeout(detectLoop, 2000);
+        }
+
+        // Get Songs
+        getSongsBtn.addEventListener('click', () => {
+            document.getElementById('detectedEmotion').textContent =
+                currentEmotion.charAt(0).toUpperCase() + currentEmotion.slice(1);
+            genreSelection.style.display = 'block';
+            songsSection.style.display = 'none';
+            status.textContent = 'Select a music genre';
+        });
+
+        // Genre selection
+        function selectGenre(genre) {
+            currentGenre = genre;
+
+            document.querySelectorAll('.genre-card').forEach(c => c.classList.remove('active'));
+            document.querySelector(`[data-genre="${genre}"]`).classList.add('active');
+
+            songsContainer.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading ${genre} songs...</p>
+                </div>
+            `;
+
+            genreSelection.style.display = 'none';
+            songsSection.style.display = 'block';
+
+            fetch(`/get_songs?emotion=${currentEmotion}&genre=${genre}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.songs && data.songs.length > 0) {
+                        renderSongs(data.songs);
+                        status.textContent = `Showing ${genre} songs for ${currentEmotion} mood`;
+                    } else {
+                        songsContainer.innerHTML = `
+                            <div class="loading">
+                                <p>No songs found for this combination</p>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(err => {
+                    console.error('Error loading songs:', err);
+                    songsContainer.innerHTML = `
+                        <div class="loading">
+                            <p>Error loading songs. Please try again.</p>
+                        </div>
+                    `;
+                });
+        }
+
+        // Render Songs
+        function renderSongs(songs) {
+            songsContainer.innerHTML = songs.map((song, index) => `
+                <div class="song-card" onclick="playSong('${song.id}', '${song.url}')">
+                    <div class="song-number">${index + 1}</div>
+                    <div class="song-info">
+                        <div class="song-title">${song.name}</div>
+                        <div class="song-artist">${song.artist}</div>
+                    </div>
+                    <button class="song-play" onclick="event.stopPropagation(); playSong('${song.id}', '${song.url}')">
+                        <i class="fas fa-play"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Play song
+        function playSong(songId, url) {
+            // Update popularity
+            fetch('/update_popularity', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ song_id: songId })
+            }).catch(err => console.error('Error updating popularity:', err));
+
+            // Open in new tab
+            window.open(url, '_blank');
+        }
+
+        // Cleanup
+        window.addEventListener('beforeunload', () => {
+            if (video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

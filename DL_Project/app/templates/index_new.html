@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Music Recommender</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        h1 { text-align: center; margin-bottom: 2rem; font-size: 2.5rem; }
+        .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
+        .card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+        .video-container {
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        #videoElement { width: 100%; height: 100%; object-fit: cover; }
+        .emotion-display {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(0,0,0,0.7);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: bold;
+        }
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            margin-top: 1rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .btn-secondary { background: rgba(255,255,255,0.2); color: white; }
+        .btn:hover { transform: translateY(-2px); }
+        .songs-list { max-height: 400px; overflow-y: auto; }
+        .song-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .song-item:hover { background: rgba(255,255,255,0.1); }
+        .emotions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 1rem; }
+        .emotion-btn {
+            padding: 0.75rem;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .emotion-btn:hover, .emotion-btn.active { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .status { text-align: center; margin-top: 1rem; color: #aaa; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎭 Emotion Music Recommender</h1>
+        <div class="main-grid">
+            <div class="card">
+                <h2>📹 Live Camera</h2>
+                <div class="video-container">
+                    <video id="videoElement" autoplay playsinline></video>
+                    <div class="emotion-display" id="emotionDisplay">Click Start</div>
+                </div>
+                <button class="btn btn-primary" id="startBtn">📷 Start Camera</button>
+                <button class="btn btn-secondary" id="getSongsBtn">🎵 Get Songs</button>
+                <div class="status" id="status">Click Start to begin</div>
+            </div>
+            <div class="card">
+                <h2>🎵 Recommended Songs</h2>
+                <div class="songs-list" id="songsList">
+                    <p style="text-align:center;padding:2rem;color:#aaa;">Start camera to get recommendations</p>
+                </div>
+                <div class="emotions-grid" id="emotionsGrid">
+                    <button class="emotion-btn" data-emotion="happy">😊 Happy</button>
+                    <button class="emotion-btn" data-emotion="sad">😢 Sad</button>
+                    <button class="emotion-btn" data-emotion="surprise">😲 Surprise</button>
+                    <button class="emotion-btn" data-emotion="angry">😠 Angry</button>
+                    <button class="emotion-btn" data-emotion="neutral">😐 Neutral</button>
+                    <button class="emotion-btn" data-emotion="upset">😟 Upset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('videoElement');
+        const startBtn = document.getElementById('startBtn');
+        const getSongsBtn = document.getElementById('getSongsBtn');
+        const emotionDisplay = document.getElementById('emotionDisplay');
+        const songsList = document.getElementById('songsList');
+        const status = document.getElementById('status');
+        
+        let isRunning = false;
+        let currentEmotion = 'neutral';
+        
+        const emotionIcons = { happy: '😊', sad: '😢', surprise: '😲', angry: '😠', neutral: '😐', upset: '😟' };
+        
+        startBtn.addEventListener('click', async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+                video.srcObject = stream;
+                startBtn.textContent = '✅ Camera Active';
+                startBtn.disabled = true;
+                status.textContent = 'Detecting emotions...';
+                isRunning = true;
+                detectLoop();
+            } catch(e) {
+                status.textContent = 'Error: ' + e.message;
+            }
+        });
+        
+        async function detectLoop() {
+            if (!isRunning) return;
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            
+            try {
+                const response = await fetch('/detect_emotion', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: canvas.toDataURL('image/jpeg', 0.8) })
+                });
+                const data = await response.json();
+                
+                if (data.emotion) {
+                    currentEmotion = data.emotion;
+                    const conf = (data.confidence * 100).toFixed(1);
+                    emotionDisplay.textContent = emotionIcons[data.emotion] + ' ' + data.emotion + ' (' + conf + '%)';
+                    status.textContent = 'Detected: ' + data.emotion;
+                }
+            } catch(e) { console.error(e); }
+            
+            setTimeout(detectLoop, 2000);
+        }
+        
+        getSongsBtn.addEventListener('click', async () => {
+            songsList.innerHTML = '<p style="text-align:center;padding:2rem;">Loading...</p>';
+            try {
+                const resp = await fetch('/get_songs?emotion=' + currentEmotion);
+                const data = await resp.json();
+                if (data.songs && data.songs.length > 0) {
+                    songsList.innerHTML = data.songs.map((s, i) => 
+                        '<div class="song-item" onclick="playSong(\'' + s.name + '\',\'' + s.artist + '\')">' +
+                        '<strong>' + (i+1) + '</strong>' +
+                        '<div><div>' + s.name + '</div><div style="color:#888;font-size:0.9rem">' + s.artist + '</div></div>' +
+                        '</div>'
+                    ).join('');
+                }
+            } catch(e) { songsList.innerHTML = '<p>Error loading songs</p>'; }
+        });
+        
+        function playSong(name, artist) {
+            window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' ' + artist), '_blank');
+        }
+        
+        document.querySelectorAll('.emotion-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                document.querySelectorAll('.emotion-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentEmotion = btn.dataset.emotion;
+                emotionDisplay.textContent = emotionIcons[currentEmotion] + ' ' + currentEmotion;
+                songsList.innerHTML = '<p style="text-align:center;padding:2rem;">Loading...</p>';
+                try {
+                    const resp = await fetch('/get_songs?emotion=' + currentEmotion);
+                    const data = await resp.json();
+                    if (data.songs) {
+                        songsList.innerHTML = data.songs.map((s, i) => 
+                            '<div class="song-item" onclick="playSong(\'' + s.name + '\',\'' + s.artist + '\')">' +
+                            '<strong>' + (i+1) + '</strong>' +
+                            '<div><div>' + s.name + '</div><div style="color:#888;font-size:0.9rem">' + s.artist + '</div></div>' +
+                            '</div>'
+                        ).join('');
+                    }
+                } catch(e) {}
+            });
+        });
+    </script>
+</body>
+</html>
